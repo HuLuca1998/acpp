@@ -151,6 +151,18 @@ export const zhSettings = {
     saved: "已保存，正在重新探测",
     missing: "内置工具记录缺失，重启后端会自动补建。",
   },
+  agentEnv: {
+    title: "环境变量",
+    hint: "拉起 agent 进程时附加的环境变量，如 NO_PROXY。保存后新开的会话生效，已在运行的会话需重新打开。",
+    empty: "未设置，进程继承后端自身的环境。",
+    keyPlaceholder: "变量名",
+    valuePlaceholder: "值",
+    add: "添加变量",
+    remove: "删除变量",
+    saved: "已保存，新开的会话生效",
+    duplicate: "变量名重复：{{key}}",
+    missingKey: "有一行填了值但没填变量名",
+  },
   system: {
     title: "数据目录",
     description:

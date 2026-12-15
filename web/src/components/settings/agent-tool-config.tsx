@@ -6,6 +6,7 @@ import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import type { Agent, AgentInput, CatalogInput } from "@/types/acp"
 import { StatusDot } from "@/components/status-dot"
+import { AgentEnvEditor } from "@/components/settings/agent-env-editor"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -50,7 +51,8 @@ import { RefreshCwIcon, SearchIcon } from "lucide-react"
 /**
  * 内置工具（claude / codex）的配置面，住在设置页对应分区里。
  * 记录由后端启动时预置，这里按 name 定位；配置项分四块：
- * 启动命令（可改，保存后自动重探）、功能开关、模型与 "/" 命令的启停取舍。
+ * 启动命令（可改，保存后自动重探）、环境变量、功能开关、模型与 "/" 命令的
+ * 启停取舍。
  */
 export function AgentToolConfig({ name }: { name: string }) {
   const { t } = useTranslation()
@@ -63,6 +65,7 @@ export function AgentToolConfig({ name }: { name: string }) {
   const [commandDraft, setCommandDraft] = useState("")
   const [argsDraft, setArgsDraft] = useState("")
   const [saving, setSaving] = useState(false)
+  const [savingEnv, setSavingEnv] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -125,6 +128,24 @@ export function AgentToolConfig({ name }: { name: string }) {
       setError((err as Error).message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  /**
+   * 环境变量只在拉起子进程时读：保存后新开的会话生效，已在跑的不变。
+   * 后端更新时已自带一次后台重探，这里不再同步等它。
+   */
+  async function saveEnv(env: Record<string, string>) {
+    if (!agent) return
+    setSavingEnv(true)
+    setError(null)
+    try {
+      setAgent(await api.agents.update(agent.id, toAgentInput(agent, { env })))
+      toast.success(t("settingsPage.agentEnv.saved"))
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setSavingEnv(false)
     }
   }
 
@@ -261,6 +282,12 @@ export function AgentToolConfig({ name }: { name: string }) {
           ) : null}
         </CardContent>
       </Card>
+
+      <AgentEnvEditor
+        env={agent.env ?? {}}
+        saving={savingEnv}
+        onSave={(env) => void saveEnv(env)}
+      />
 
       {/* 功能开关：工具级取舍（如是否允许快速模式）。 */}
       <Card>

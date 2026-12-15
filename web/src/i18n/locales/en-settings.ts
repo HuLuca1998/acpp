@@ -161,6 +161,18 @@ export const enSettings = {
     missing:
       "Built-in tool record missing; restarting the server recreates it.",
   },
+  agentEnv: {
+    title: "Environment variables",
+    hint: "Extra environment variables for the agent process, e.g. NO_PROXY. Applies to newly opened sessions; reopen running ones.",
+    empty: "None set — the process inherits the server's environment.",
+    keyPlaceholder: "Name",
+    valuePlaceholder: "Value",
+    add: "Add variable",
+    remove: "Remove variable",
+    saved: "Saved — applies to new sessions",
+    duplicate: "Duplicate name: {{key}}",
+    missingKey: "A row has a value but no name",
+  },
   system: {
     title: "Data directory",
     description:
