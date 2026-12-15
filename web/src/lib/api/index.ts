@@ -1,5 +1,6 @@
 import type {
   Agent,
+  AgentInput,
   CatalogInput,
   CloneTask,
   DataSource,
@@ -323,7 +324,7 @@ export const api = {
         method: "POST",
         body: JSON.stringify(input),
       }),
-    update: (id: number, input: Partial<Agent>) =>
+    update: (id: number, input: AgentInput) =>
       request<Agent>(`/agents/${id}`, {
         method: "PUT",
         body: JSON.stringify(input),

@@ -40,6 +40,21 @@ export interface UnifiedModel {
   fast?: boolean
 }
 
+/**
+ * PUT /api/agents/{id} 的请求体，与后端 service.AgentInput 对齐。后端解码
+ * 拒收多余字段，所以不能把整条 Agent（带 id、探测缓存）原样发回去；且是
+ * 整条替换，没改的字段也要原值带上。
+ */
+export interface AgentInput {
+  name: string
+  description: string
+  command: string
+  args: string[]
+  env: Record<string, string>
+  cwd: string
+  status: AgentStatus
+}
+
 export interface Agent {
   id: number
   name: string

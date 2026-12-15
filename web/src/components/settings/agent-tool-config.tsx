@@ -4,7 +4,7 @@ import { toast } from "sonner"
 
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import type { Agent, CatalogInput } from "@/types/acp"
+import type { Agent, AgentInput, CatalogInput } from "@/types/acp"
 import { StatusDot } from "@/components/status-dot"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -30,6 +30,20 @@ import {
 
 /** Select 不接受空串当值，「沿用默认」用一个占位值表示，提交时换回空串。 */
 const ASK_DEFAULT = "__default__"
+
+/** PUT 是整条替换且拒收多余字段：从现状挑出可写字段，再盖上这次的改动。 */
+function toAgentInput(agent: Agent, patch: Partial<AgentInput>): AgentInput {
+  return {
+    name: agent.name,
+    description: agent.description,
+    command: agent.command,
+    args: agent.args,
+    env: agent.env ?? {},
+    cwd: agent.cwd,
+    status: agent.status,
+    ...patch,
+  }
+}
 import { Spinner } from "@/components/ui/spinner"
 import { RefreshCwIcon, SearchIcon } from "lucide-react"
 
@@ -97,11 +111,13 @@ export function AgentToolConfig({ name }: { name: string }) {
     setSaving(true)
     setError(null)
     try {
-      const updated = await api.agents.update(agent.id, {
-        ...agent,
-        command: commandDraft.trim(),
-        args: argsDraft.trim() === "" ? [] : argsDraft.trim().split(/\s+/),
-      })
+      const updated = await api.agents.update(
+        agent.id,
+        toAgentInput(agent, {
+          command: commandDraft.trim(),
+          args: argsDraft.trim() === "" ? [] : argsDraft.trim().split(/\s+/),
+        })
+      )
       setAgent(updated)
       toast.success(t("settingsPage.tool.saved"))
       void probe(updated.id)
